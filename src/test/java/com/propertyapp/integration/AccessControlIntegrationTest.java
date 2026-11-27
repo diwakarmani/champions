@@ -162,7 +162,8 @@ class AccessControlIntegrationTest extends AbstractPostgisIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(Map.of(
                         "propertyId", propertyId, "name", "Demo Buyer",
-                        "email", "buyer@propertyapp.com", "message", "Is this still available?")));
+                        "email", "buyer@propertyapp.com", "phone", "+15125550123",
+                        "message", "Is this still available?")));
     }
 
     private org.springframework.test.web.servlet.RequestBuilder reveal(long propertyId) {

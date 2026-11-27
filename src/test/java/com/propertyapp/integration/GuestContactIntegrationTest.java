@@ -47,6 +47,8 @@ class GuestContactIntegrationTest extends AbstractPostgisIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @MockBean JavaMailSender mailSender;
 
+    private static final String PHONE = "+15125550123";
+
     Fixtures f;
     User agent;
     long listing;
@@ -87,7 +89,8 @@ class GuestContactIntegrationTest extends AbstractPostgisIntegrationTest {
     @Test
     void theAgentSeesGuestInquiriesInInquiriesReceived() throws Exception {
         String email = "guest." + UUID.randomUUID() + "@example.com";
-        inquire(listing, Map.of("name", "Guest Person", "email", email, "message", "Is it still available?"), ip)
+        inquire(listing, Map.of("name", "Guest Person", "email", email, "phone", PHONE,
+                "message", "Is it still available?"), ip)
                 .andExpect(status().isAccepted());
 
         mockMvc.perform(authed(get("/api/inquiries/received"), f.login(agent.getEmail())))
@@ -151,13 +154,53 @@ class GuestContactIntegrationTest extends AbstractPostgisIntegrationTest {
 
     @Test
     void invalidInquiriesAreRejected() throws Exception {
-        inquire(listing, Map.of("name", "A", "email", "not-an-email", "message", "Hi"), ip)
+        inquire(listing, Map.of("name", "A", "email", "not-an-email", "phone", PHONE, "message", "Hi"), ip)
                 .andExpect(status().isBadRequest());
-        inquire(listing, Map.of("email", "a@example.com", "message", "Hi"), ip).andExpect(status().isBadRequest());
-        inquire(listing, Map.of("name", "A", "email", "a@example.com", "message", "x".repeat(2001)), ip)
+        inquire(listing, Map.of("email", "a@example.com", "phone", PHONE, "message", "Hi"), ip)
+                .andExpect(status().isBadRequest());
+        inquire(listing, Map.of("name", "A", "email", "a@example.com", "phone", PHONE, "message", "x".repeat(2001)), ip)
                 .andExpect(status().isBadRequest());
         inquire(listing, Map.of("name", "A", "email", "a@example.com", "message", "Hi", "phone", "<script>"), ip)
                 .andExpect(status().isBadRequest());
+    }
+
+    /** ADR-0007 Am. 3: every enquiry carries a phone the agent can call. */
+    @Test
+    void aGuestInquiryNeedsAPhone() throws Exception {
+        inquire(listing, Map.of("name", "A", "email", "a@example.com", "message", "Hi"), freshIp())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0]").value("phone: Phone is required"));
+        for (String bad : new String[] {"", "      ", "555-0100", "+()-. ()-. ()", "1234567890123456", "512 555 0100 ext 2"}) {
+            inquire(listing, Map.of("name", "A", "email", "a@example.com", "phone", bad, "message", "Hi"), freshIp())
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(f.count("SELECT count(*) FROM inquiries WHERE property_id = ?", listing)).isZero();
+
+        inquire(listing, Map.of("name", "A", "email", "a@example.com", "phone", " (512) 555-0100 ", "message", "Hi"),
+                freshIp()).andExpect(status().isAccepted());
+        assertThat(jdbc.queryForObject("SELECT phone FROM inquiries WHERE property_id = ?", String.class, listing))
+                .isEqualTo("(512) 555-0100");
+    }
+
+    @Test
+    void aSignedInInquiryNeedsAPhoneToo() throws Exception {
+        String token = f.login(f.user("BUYER").getEmail());
+        Map<String, Object> body = new HashMap<>(Map.of("propertyId", listing, "name", "Buyer",
+                "email", "buyer@example.com", "message", "Is it still available?"));
+        for (String bad : new String[] {null, "", "12345"}) {
+            body.put("phone", bad);
+            signedInInquiry(token, body).andExpect(status().isBadRequest());
+        }
+        assertThat(f.count("SELECT count(*) FROM inquiries WHERE property_id = ?", listing)).isZero();
+
+        body.put("phone", PHONE);
+        signedInInquiry(token, body).andExpect(status().isOk()).andExpect(jsonPath("$.data.phone").value(PHONE));
+    }
+
+    private ResultActions signedInInquiry(String token, Map<String, ?> body) throws Exception {
+        return mockMvc.perform(authed(post("/api/inquiries"), token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)));
     }
 
     @Test
@@ -240,7 +283,7 @@ class GuestContactIntegrationTest extends AbstractPostgisIntegrationTest {
     }
 
     private Map<String, Object> inquiryFrom(String email) {
-        return Map.of("name", "Guest", "email", email, "message", "Is it still available?");
+        return Map.of("name", "Guest", "email", email, "phone", PHONE, "message", "Is it still available?");
     }
 
     private void awaitNotification(long recipient, String type) throws Exception {

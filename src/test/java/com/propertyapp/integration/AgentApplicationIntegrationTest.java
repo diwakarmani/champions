@@ -459,7 +459,7 @@ class AgentApplicationIntegrationTest extends AbstractPostgisIntegrationTest {
         mockMvc.perform(authed(post("/api/inquiries"), buyerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("propertyId", active, "name", "Buyer",
-                                "email", "buyer@example.com", "message", "Still available?"))))
+                                "email", "buyer@example.com", "phone", "+15125550123", "message", "Still available?"))))
                 .andExpect(status().isNotFound());
 
         // No listing was rewritten.

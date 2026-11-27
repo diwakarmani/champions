@@ -228,7 +228,7 @@ class AgentOnlyListingsIntegrationTest extends AbstractPostgisIntegrationTest {
         mockMvc.perform(post("/api/inquiries").header("Authorization", bearer(buyerToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("propertyId", id, "name", "Buyer",
-                                "email", "buyer@propertyapp.com", "message", "Still available?"))))
+                                "email", "buyer@propertyapp.com", "phone", "+15125550123", "message", "Still available?"))))
                 .andExpect(status().isOk());
 
         mockMvc.perform(reassign(adminToken, id, realtorTwo.getId())).andExpect(status().isOk());

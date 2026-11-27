@@ -520,7 +520,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
                         .header("Authorization", bearer(buyerToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","message":"Please contact me"}
+                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","phone":"+15125550123","message":"Please contact me"}
                                 """.formatted(propertyId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("NEW"));
@@ -535,7 +535,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
         mockMvc.perform(post("/api/inquiries")
                         .header("Authorization", bearer(buyerToken))
                         .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"propertyId\":%d,\"name\":\"Buyer\",\"email\":\"bad\",\"message\":\"x\"}".formatted(propertyId)))
+                .content("{\"propertyId\":%d,\"name\":\"Buyer\",\"email\":\"bad\",\"phone\":\"+15125550123\",\"message\":\"x\"}".formatted(propertyId)))
                 .andExpect(status().isBadRequest());
         assertThat(inquiryRepository.count()).isEqualTo(inquiryCountAfterCreate);
     }
@@ -802,7 +802,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
                         .header("Authorization", bearer(buyerToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","message":"Interested!"}
+                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","phone":"+15125550123","message":"Interested!"}
                                 """.formatted(propertyId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("NEW"));
@@ -835,7 +835,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
                         .header("Authorization", bearer(secondAgentToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"propertyId":%d,"name":"Agent Two","email":"realtor2@propertyapp.com","message":"Can I inquire on my own listing?"}
+                                {"propertyId":%d,"name":"Agent Two","email":"realtor2@propertyapp.com","phone":"+15125550123","message":"Can I inquire on my own listing?"}
                                 """.formatted(propertyId)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false));
@@ -919,7 +919,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
                         .header("Authorization", bearer(buyerToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","message":"Is this still available?"}
+                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","phone":"+15125550123","message":"Is this still available?"}
                                 """.formatted(propertyId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("NEW"))
@@ -969,7 +969,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
                         .header("Authorization", bearer(buyerToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","message":"Interested"}
+                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","phone":"+15125550123","message":"Interested"}
                                 """.formatted(propertyId)))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -996,7 +996,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
                         .header("Authorization", bearer(buyerToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","message":"Interested"}
+                                {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","phone":"+15125550123","message":"Interested"}
                                 """.formatted(propertyId)))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -1033,7 +1033,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
                 .header("Authorization", bearer(buyerToken))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","message":"On seller's listing"}
+                        {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","phone":"+15125550123","message":"On seller's listing"}
                         """.formatted(sellerPropertyId)))
                 .andExpect(status().isOk());
 
@@ -1045,7 +1045,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
                 .header("Authorization", bearer(buyerToken))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","message":"On realtor's listing"}
+                        {"propertyId":%d,"name":"Buyer","email":"buyer@propertyapp.com","phone":"+15125550123","message":"On realtor's listing"}
                         """.formatted(realtorPropertyId)))
                 .andExpect(status().isOk());
 

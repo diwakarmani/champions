@@ -1,5 +1,6 @@
 package com.propertyapp.dto.publicapi;
 
+import com.propertyapp.dto.common.EnquiryPhone;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -28,8 +29,8 @@ public class GuestInquiryRequest {
     @Size(max = 100, message = "Email is too long")
     private String email;
 
-    @Size(max = 20, message = "Phone is too long")
-    @Pattern(regexp = "^[0-9+()\\-. ]*$", message = "Phone may contain digits, spaces and + ( ) - . only")
+    @NotBlank(message = EnquiryPhone.REQUIRED)
+    @Pattern(regexp = EnquiryPhone.PATTERN, message = EnquiryPhone.INVALID)
     private String phone;
 
     @NotBlank(message = "Message is required")

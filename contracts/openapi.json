@@ -1430,8 +1430,7 @@
             "type" : "string"
           },
           "phone" : {
-            "maxLength" : 20,
-            "minLength" : 0,
+            "pattern" : "^(?=(?:[^0-9]*[0-9]){10,15}[^0-9]*$)[0-9+()\\-. ]{1,20}$",
             "type" : "string"
           },
           "propertyId" : {
@@ -1439,7 +1438,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "email", "message", "name", "propertyId" ],
+        "required" : [ "email", "message", "name", "phone", "propertyId" ],
         "type" : "object"
       },
       "CreateRatingRequest" : {
@@ -1519,9 +1518,7 @@
             "type" : "string"
           },
           "phone" : {
-            "maxLength" : 20,
-            "minLength" : 0,
-            "pattern" : "^[0-9+()\\-. ]*$",
+            "pattern" : "^(?=(?:[^0-9]*[0-9]){10,15}[^0-9]*$)[0-9+()\\-. ]{1,20}$",
             "type" : "string"
           },
           "source" : {
@@ -1540,7 +1537,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "email", "message", "name" ],
+        "required" : [ "email", "message", "name", "phone" ],
         "type" : "object"
       },
       "HomeDiscoveryResponse" : {
@@ -2895,6 +2892,11 @@
           "addressLine2" : {
             "type" : "string"
           },
+          "ageOfProperty" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
           "amenityIds" : {
             "items" : {
               "format" : "int64",
@@ -2946,6 +2948,14 @@
             "maxLength" : 5000,
             "minLength" : 0,
             "type" : "string"
+          },
+          "facingDirection" : {
+            "pattern" : "NORTH|SOUTH|EAST|WEST|NORTH_EAST|NORTH_WEST|SOUTH_EAST|SOUTH_WEST",
+            "type" : "string"
+          },
+          "floorNumber" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "furnishedStatus" : {
             "pattern" : "FURNISHED|SEMI_FURNISHED|UNFURNISHED",
@@ -3012,6 +3022,10 @@
             "minimum" : 0.0,
             "type" : "number"
           },
+          "propertyTypeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "state" : {
             "maxLength" : 100,
             "minLength" : 0,
@@ -3021,6 +3035,10 @@
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
+          },
+          "totalFloors" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "waterSupply" : {
             "type" : "string"

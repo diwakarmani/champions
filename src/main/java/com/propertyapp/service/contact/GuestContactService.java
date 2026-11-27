@@ -104,7 +104,7 @@ public class GuestContactService {
         }
 
         String name = request.getName().trim();
-        String phone = StringUtils.hasText(request.getPhone()) ? request.getPhone().trim() : null;
+        String phone = request.getPhone().trim();
         inquiryRepository.save(Inquiry.builder()
                 .property(property)
                 .inquirer(null)
@@ -131,7 +131,7 @@ public class GuestContactService {
                     "PROPERTY", propertyId);
             emailService.sendEmail(agentEmail, "New enquiry: " + title, render(agentFirstName,
                     "New enquiry on your listing",
-                    "From: " + name + " (" + email + (phone != null ? ", " + phone : "") + ")\n"
+                    "From: " + name + " (" + email + ", " + phone + ")\n"
                             + "Listing: " + title + "\n\n" + message));
             emailService.sendEmail(email, "We sent your enquiry", render(name,
                     "We sent your enquiry",

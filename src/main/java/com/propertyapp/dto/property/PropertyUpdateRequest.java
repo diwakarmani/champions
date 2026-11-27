@@ -72,6 +72,17 @@ public class PropertyUpdateRequest {
     
     private LocalDateTime availableFrom;
 
+    private Long propertyTypeId;
+    private Integer floorNumber;
+    private Integer totalFloors;
+
+    @Pattern(regexp = "NORTH|SOUTH|EAST|WEST|NORTH_EAST|NORTH_WEST|SOUTH_EAST|SOUTH_WEST",
+             message = "Invalid facing direction")
+    private String facingDirection;
+
+    @Min(value = 0)
+    private Integer ageOfProperty;
+
     private String ownershipType;
     private String possessionStatus;
     private String kitchenType;

@@ -74,7 +74,7 @@ public class InquiryController {
                 .inquirer(inquirer)
                 .name(request.getName())
                 .email(request.getEmail())
-                .phone(request.getPhone())
+                .phone(request.getPhone().trim())
                 .message(request.getMessage())
                 .status(InquiryStatus.NEW)
                 .build();

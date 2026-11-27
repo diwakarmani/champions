@@ -1,8 +1,10 @@
 package com.propertyapp.dto.inquiry;
 
+import com.propertyapp.dto.common.EnquiryPhone;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -21,7 +23,8 @@ public class CreateInquiryRequest {
     @Size(max = 100)
     private String email;
 
-    @Size(max = 20)
+    @NotBlank(message = EnquiryPhone.REQUIRED)
+    @Pattern(regexp = EnquiryPhone.PATTERN, message = EnquiryPhone.INVALID)
     private String phone;
 
     @NotBlank(message = "Message is required")

@@ -203,6 +203,16 @@ private final PropertyContactEventRepository contactEventRepository;
         if (request.getPossessionStatus() != null) property.setPossessionStatus(request.getPossessionStatus());
         if (request.getKitchenType() != null) property.setKitchenType(request.getKitchenType());
         if (request.getWaterSupply() != null) property.setWaterSupply(request.getWaterSupply());
+        if (request.getBalconies() != null) property.setBalconies(request.getBalconies());
+        if (request.getParkingCovered() != null) property.setParkingCovered(request.getParkingCovered());
+        if (request.getParkingOpen() != null) property.setParkingOpen(request.getParkingOpen());
+        if (request.getFloorNumber() != null) property.setFloorNumber(request.getFloorNumber());
+        if (request.getTotalFloors() != null) property.setTotalFloors(request.getTotalFloors());
+        if (request.getFacingDirection() != null) property.setFacingDirection(request.getFacingDirection());
+        if (request.getAgeOfProperty() != null) property.setAgeOfProperty(request.getAgeOfProperty());
+        if (request.getAddressLine2() != null) property.setAddressLine2(request.getAddressLine2());
+        if (request.getPropertyTypeId() != null) applyPropertyType(property, request.getPropertyTypeId());
+        if (request.getLocalityId() == null) applyAddressText(property, request);
 
         if (request.getLocalityId() != null) {
 
@@ -238,6 +248,46 @@ private final PropertyContactEventRepository contactEventRepository;
         log.info("Property updated successfully: {}", id);
 
         return propertyMapper.toDTO(property);
+    }
+
+    /** A subtype belongs to one type, so changing the type drops the old type's subtype. */
+    private void applyPropertyType(Property property, Long propertyTypeId) {
+        if (property.getPropertyType() != null && propertyTypeId.equals(property.getPropertyType().getId())) {
+            return;
+        }
+        PropertyType type = propertyTypeRepository.findById(propertyTypeId)
+                .orElseThrow(() -> new ResourceNotFoundException("PropertyType", "id", propertyTypeId));
+        property.setPropertyType(type);
+        property.setPropertySubType(null);
+    }
+
+    /**
+     * City, state and neighbourhood typed by hand. A new city or state leaves the old neighbourhood and
+     * its map point behind (ADR-0019), unless the request brings its own.
+     */
+    private void applyAddressText(Property property, PropertyUpdateRequest request) {
+        boolean moved = differs(request.getCity(), property.getCity()) || differs(request.getState(), property.getState());
+        String locality = request.getLocality();
+        if (moved) {
+            // An unchanged neighbourhood sent back by an edit form still belongs to the old city.
+            boolean newLocality = locality != null && !locality.equalsIgnoreCase(property.getLocality());
+            property.setLocalityRef(null);
+            property.setLocality(newLocality ? locality : null);
+            BigDecimal lat = request.getLatitude();
+            BigDecimal lng = request.getLongitude();
+            property.setLatitude(lat);
+            property.setLongitude(lng);
+            property.setLocation(lat != null && lng != null ? createPoint(lat.doubleValue(), lng.doubleValue()) : null);
+        } else if (differs(locality, property.getLocality())) {
+            property.setLocalityRef(null);
+            property.setLocality(locality);
+        }
+        if (request.getCity() != null && !request.getCity().isBlank()) property.setCity(request.getCity().trim());
+        if (request.getState() != null && !request.getState().isBlank()) property.setState(request.getState().trim());
+    }
+
+    private static boolean differs(String requested, String current) {
+        return requested != null && !requested.isBlank() && !requested.trim().equalsIgnoreCase(current);
     }
 
     @Override
