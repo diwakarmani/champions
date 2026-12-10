@@ -207,9 +207,10 @@ class PublicApiIntegrationTest extends AbstractPostgisIntegrationTest {
         f.suspend(agent);
         mockMvc.perform(Fixtures.authed(get("/api/favorites"), buyer)).andExpect(jsonPath("$.data.totalElements").value(0));
         mockMvc.perform(Fixtures.authed(get("/api/favorites/ids"), buyer)).andExpect(jsonPath("$.data.length()").value(0));
-        // Saved homes are a buyer feature; an agent token is refused.
+        // Saved homes belong to the caller: an agent sees their own (empty) list, never the buyer's.
         mockMvc.perform(Fixtures.authed(get("/api/favorites/ids"), f.login(agent.getEmail())))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(0));
     }
 
     @Test

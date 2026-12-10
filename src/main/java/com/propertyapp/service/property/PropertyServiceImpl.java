@@ -34,6 +34,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.beans.factory.annotation.Value;
 import com.propertyapp.entity.property.ListingReassignment;
 import com.propertyapp.repository.property.ListingReassignmentRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,6 +63,8 @@ private final PropertyContactEventRepository contactEventRepository;
     private final NotificationService notificationService;
     private final ListingReassignmentRepository listingReassignmentRepository;
     private final com.propertyapp.storage.ImageRefs imageRefs;
+
+    private static final Set<String> AGENT_CLOSE_STATUSES = Set.of("SOLD", "RENTED", "INACTIVE");
 
     /** Client's "configured approval process" (ADR-0005). */
     @Value("${app.listing.approval-required:true}")
@@ -345,6 +348,38 @@ private final PropertyContactEventRepository contactEventRepository;
         }
     }
 
+    /**
+     * What an agent may do without an admin (ADR-0005 Amendment 5): close their own live listing as sold
+     * or rented, or take it off the market. Going live again always goes through publish and review.
+     */
+    private void requireAgentMayClose(Property property, String target) {
+        Long currentUserId = SecurityUtils.getCurrentUserId()
+                .orElseThrow(() -> new UnauthorizedException("User not authenticated"));
+        boolean owningAgent = property.getOwner().getId().equals(currentUserId)
+                && PropertyVisibility.isActiveAgent(property.getOwner());
+        if (!owningAgent || !AGENT_CLOSE_STATUSES.contains(target)) {
+            throw new AccessDeniedException("Not allowed to set this status");
+        }
+
+        String current = property.getStatus();
+        boolean sale = "SALE".equals(property.getListingType());
+        if ("INACTIVE".equals(target)) {
+            if (!PropertyVisibility.isPublic(current)) {
+                throw new BadRequestException("Only a live, sold or rented listing can be taken off the market.");
+            }
+            return;
+        }
+        if (!"ACTIVE".equals(current)) {
+            throw new BadRequestException("Only a live listing can be marked as sold or rented.");
+        }
+        if ("SOLD".equals(target) && !sale) {
+            throw new BadRequestException("This is a rental. Mark it as rented instead.");
+        }
+        if ("RENTED".equals(target) && sale) {
+            throw new BadRequestException("This home is for sale. Mark it as sold instead.");
+        }
+    }
+
     private void requireActiveAgentOwner(Property property) {
         if (!PropertyVisibility.isActiveAgent(property.getOwner())) {
             throw new BadRequestException(
@@ -594,7 +629,7 @@ private final PropertyContactEventRepository contactEventRepository;
 
     @Override
     @Transactional
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAnyRole('REALTOR', 'SUPER_ADMIN')")
     public PropertyDTO updatePropertyStatus(Long id, String status) {
         log.info("Updating property status: {} to {}", id, status);
 
@@ -605,6 +640,10 @@ private final PropertyContactEventRepository contactEventRepository;
         List<String> validStatuses = List.of("DRAFT", "PENDING_APPROVAL", "ACTIVE", "SOLD", "RENTED", "INACTIVE");
         if (!validStatuses.contains(status)) {
             throw new BadRequestException("Invalid status: " + status);
+        }
+
+        if (!SecurityUtils.hasRole("SUPER_ADMIN")) {
+            requireAgentMayClose(property, status);
         }
 
         if ("ACTIVE".equals(status)) {

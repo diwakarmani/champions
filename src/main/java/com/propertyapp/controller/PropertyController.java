@@ -124,7 +124,9 @@ public class PropertyController {
 
     @PatchMapping("/{id}/status")
     @SecurityRequirement(name = "Bearer Authentication")
-    @Operation(summary = "Update property status", description = "Admin/Realtor can update property status")
+    @Operation(summary = "Update property status",
+               description = "Admins set any status. The listing's agent may close a live listing (SOLD for a sale, "
+                       + "RENTED for a rental) or take it off the market (INACTIVE).")
     public ResponseEntity<ApiResponse<PropertyDTO>> updatePropertyStatus(
             @PathVariable Long id,
             @RequestParam String status
@@ -233,10 +235,11 @@ public class PropertyController {
     }
 
     @PostMapping("/{id}/reveal-contact")
-    @PreAuthorize("hasAnyRole('BUYER','REALTOR')")
+    // Guests already get this from the public route, so a signed-in account of any role may too.
+    @PreAuthorize("isAuthenticated()")
     @SecurityRequirement(name = "Bearer Authentication")
-    @Operation(summary = "Reveal owner contact details (BUYER or REALTOR)",
-               description = "BUYER or REALTOR can reveal masked contact info (realtors may contact other realtors' listings, e.g. co-brokerage/referrals); increments contactCount and notifies owner on first reveal. Rejected if the caller owns the listing.")
+    @Operation(summary = "Reveal the agent's contact details",
+               description = "Any signed-in user; increments contactCount and notifies the agent on first reveal. Rejected if the caller owns the listing.")
     public ResponseEntity<ApiResponse<ContactRevealResponse>> revealContact(@PathVariable Long id) {
         Long userId = SecurityUtils.getCurrentUserId()
                 .orElseThrow(() -> new UnauthorizedException("Authentication required"));

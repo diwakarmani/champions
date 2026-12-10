@@ -594,7 +594,7 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
     }
 
     @Test
-    void favoritesAreBuyerOnlyAndPersistForBuyer() throws Exception {
+    void favoritesNeedSignInAndPersistForBuyer() throws Exception {
         // Only listings the public may see can be saved (ADR-0006 Amendment 1): an agent's ACTIVE one.
         long propertyId = propertyRepository.saveAndFlush(com.propertyapp.entity.property.Property.builder()
                 .title("Favorite target " + java.util.UUID.randomUUID())
@@ -615,13 +615,6 @@ class ReportedBugsIntegrationTest extends AbstractPostgisIntegrationTest {
         mockMvc.perform(post("/api/favorites/{propertyId}", propertyId)
                         .header("Authorization", "Bearer invalid-token"))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(post("/api/favorites/{propertyId}", propertyId)
-                        .header("Authorization", bearer(secondAgentToken)))
-                .andExpect(status().isForbidden());
-        mockMvc.perform(post("/api/favorites/{propertyId}", propertyId)
-                        .header("Authorization", bearer(adminToken)))
-                .andExpect(status().isForbidden());
-
         mockMvc.perform(post("/api/favorites/{propertyId}", propertyId)
                         .header("Authorization", bearer(buyerToken)))
                 .andExpect(status().isOk());

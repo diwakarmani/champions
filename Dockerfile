@@ -27,10 +27,13 @@ USER spring
 
 EXPOSE 8080
 
-# Container-aware JVM: uses cgroup memory limits, not host RAM
+# Container-aware JVM sized for a 512 MB instance: a 75% heap left too little for metaspace, threads
+# and image buffers, and the platform killed the process. SerialGC has the smallest footprint.
 ENTRYPOINT ["java", \
   "-XX:+UseContainerSupport", \
-  "-XX:MaxRAMPercentage=75.0", \
-  "-XX:+UseG1GC", \
+  "-XX:MaxRAMPercentage=55.0", \
+  "-XX:+UseSerialGC", \
+  "-Xss512k", \
+  "-XX:+ExitOnOutOfMemoryError", \
   "-Djava.security.egd=file:/dev/./urandom", \
   "-jar", "app.jar"]

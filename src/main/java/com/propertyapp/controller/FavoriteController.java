@@ -36,7 +36,9 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/favorites")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('BUYER')")
+// Any signed-in account: the list is the caller's own. Requiring BUYER locked out agents, admins and
+// former sellers who never received that role (ADR-0003 Amendment 2).
+@PreAuthorize("isAuthenticated()")
 @Tag(name = "Favorites", description = "Save and manage favourite properties")
 @SecurityRequirement(name = "Bearer Authentication")
 public class FavoriteController {
